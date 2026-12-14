@@ -81,7 +81,7 @@ struct FavoritesView: View {
                             )
                             .buttonStyle(.plain)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 15, leading: contentHorizontalInsets, bottom: 0, trailing: contentHorizontalInsets))
+                            .listRowInsets(EdgeInsets(top: 15, leading: contentHorizontalInsets, bottom: tool.id == viewModel.favoritedTools.last?.id ? 15 : 0, trailing: contentHorizontalInsets))
                         }
                         .onMove { from, to in
                             viewModel.toolMoved(fromOffsets: from, toOffset: to)
