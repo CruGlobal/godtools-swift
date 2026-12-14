@@ -25,7 +25,7 @@ extension ParsedDeepLinkType {
         case .dashboard:
             return defaultTab
         case .favoritedToolsList:
-            return defaultTab
+            return .favorites
         case .languageSettings:
             return defaultTab
         case .localizationSettings:

@@ -12,7 +12,7 @@ import Flow
 
 final class DashboardFlow: GTFlow {
         
-    static let startingTab: DashboardTabTypeDomainModel = .favorites
+    static let startingTab: DashboardTabTypeDomainModel = .lessons
     
     private let dashboardTabObserver: CurrentValueSubject<DashboardTabTypeDomainModel, Never>
         
