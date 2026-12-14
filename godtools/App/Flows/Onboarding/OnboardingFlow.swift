@@ -232,6 +232,13 @@ final class OnboardingFlow: GTFlow {
     }
     
     private func completeFlow(state: OnboardingFlow.CompletedState) {
+        
+        let viewedOnboardingTutorialUseCase = appDiContainer.feature.onboarding.domainLayer.getViewedOnboardingTutorialUseCase()
+        
+        Task.detached {
+            await viewedOnboardingTutorialUseCase.execute()
+        }
+        
         parent?.stepEmitter.emit(step: AppFlowStep.onboardingFlowCompleted(state: state))
     }
 }
@@ -267,7 +274,6 @@ extension OnboardingFlow {
         
         let viewModel = OnboardingTutorialViewModel(
             stepEmitter: stepEmitter,
-            viewedOnboardingTutorialUseCase: appDiContainer.feature.onboarding.domainLayer.getViewedOnboardingTutorialUseCase(),
             getCurrentAppLanguageUseCase: appDiContainer.feature.appLanguage.domainLayer.getCurrentAppLanguageUseCase(),
             getOnboardingTutorialStringsUseCase: appDiContainer.feature.onboarding.domainLayer.getOnboardingTutorialStringsUseCase(),
             trackTutorialVideoAnalytics: appDiContainer.core.dataLayer.getTutorialVideoAnalytics(),

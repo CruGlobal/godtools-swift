@@ -10,78 +10,47 @@ import Testing
 @testable import godtools
 
 struct GetOnboardingTutorialIsAvailableUseCaseTests {
-    
-    @Test(
-        """
-        Given: User launches the app.
-        When: The app is launched for the first time and the onboarding tutorial has not been viewed.
-        Then: The onboarding tutorial should be available.
-        """
-    )
-    func onboardingTutorialIsAvailableOnFirstAppLaunch() async {
-                
-        let getOnboardingIsAvailable = await getOnboardingTutorialIsAvailableUseCase(
-            launchCount: 1,
-            tutorialViewed: false
-        )
-        
-        let isAvailable: Bool = await getOnboardingIsAvailable.execute()
-        
-        #expect(isAvailable == true)
+
+    struct TestArgument {
+        let tutorialViewed: Bool
+        let expectedIsAvailable: Bool
     }
-    
+
     @Test(
         """
         Given: User launches the app.
-        When: The app is launched for the second time and the onboarding tutorial has been viewed.
-        Then: The onboarding tutorial should not be available.
-        """
+        When: The onboarding tutorial has or has not been completed.
+        Then: The onboarding tutorial should be available only while it has not been completed.
+        """,
+        arguments: [
+            TestArgument(tutorialViewed: false, expectedIsAvailable: true),
+            TestArgument(tutorialViewed: true, expectedIsAvailable: false)
+        ]
     )
-    func onboardingTutorialShouldNotBeAvailableOnSecondAppLaunchAndAlreadyViewed() async {
-                
+    func onboardingTutorialIsAvailableUntilCompleted(argument: TestArgument) async {
+
         let getOnboardingIsAvailable = await getOnboardingTutorialIsAvailableUseCase(
-            launchCount: 2,
-            tutorialViewed: true
+            tutorialViewed: argument.tutorialViewed
         )
-        
+
         let isAvailable: Bool = await getOnboardingIsAvailable.execute()
-        
-        #expect(isAvailable == false)
-    }
-    
-    @Test(
-        """
-        Given: User launches the app.
-        When: The app is launched for the second time and the onboarding tutorial has not been viewed.
-        Then: The onboarding tutorial should not be available.
-        """
-    )
-    func onboardingTutorialShouldNotBeAvailableOnSecondAppLaunchAndNotViewed() async {
-                
-        let getOnboardingIsAvailable = await getOnboardingTutorialIsAvailableUseCase(
-            launchCount: 2,
-            tutorialViewed: false
-        )
-        
-        let isAvailable: Bool = await getOnboardingIsAvailable.execute()
-        
-        #expect(isAvailable == false)
+
+        #expect(isAvailable == argument.expectedIsAvailable)
     }
 }
 
 extension GetOnboardingTutorialIsAvailableUseCaseTests {
-    
-    private func getOnboardingTutorialIsAvailableUseCase(launchCount: Int, tutorialViewed: Bool) async -> GetOnboardingTutorialIsAvailableUseCase {
-        
+
+    private func getOnboardingTutorialIsAvailableUseCase(tutorialViewed: Bool) async -> GetOnboardingTutorialIsAvailableUseCase {
+
         let cache = OnboardingTutorialViewedCache(userDefaultsCache: InMemUserDefaultsCache())
-        
+
         await cache.storeOnboardingTutorialViewed(viewed: tutorialViewed)
-        
+
         let getOnboardingTutorialIsAvailable = GetOnboardingTutorialIsAvailable(
-            launchCountRepository: FakeLaunchCountRepository(launchCount: launchCount),
             onboardingTutorialViewedRepository: OnboardingTutorialViewedRepository(cache: cache)
         )
-            
+
         return GetOnboardingTutorialIsAvailableUseCase(
             getOnboardingTutorialIsAvailable: getOnboardingTutorialIsAvailable
         )
