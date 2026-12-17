@@ -262,7 +262,12 @@ class LegacyMobileContentRendererViewModel: LegacyMobileContentPagesViewModel {
         return UISemanticContentAttribute.from(languageDirection: renderer.value.languages.primaryLanguage.languageDirectionDomainModel)
     }
     
-    func setRendererPrimaryLanguage(primaryLanguageId: String, parallelLanguageId: String?, selectedLanguageId: String?) {
+    func setRendererPrimaryLanguage(
+        primaryLanguageId: String,
+        parallelLanguageId: String?,
+        selectedLanguageId: String?,
+        didFinish: ((_ state: DownloadToolFlow.CompletedState) -> Void)? = nil
+    ) {
                 
         let appLanguage: AppLanguageDomainModel = self.appLanguage
         let currentRenderer: MobileContentRenderer = renderer.value
@@ -296,7 +301,8 @@ class LegacyMobileContentRendererViewModel: LegacyMobileContentPagesViewModel {
         currentRenderer.navigation.downloadToolLanguages(
             toolId: currentRenderer.resource.id,
             languageIds: newLanguageIds,
-            completion: downloadToolFlowCompleted
+            completion: downloadToolFlowCompleted,
+            didFinish: didFinish
         )
     }
     

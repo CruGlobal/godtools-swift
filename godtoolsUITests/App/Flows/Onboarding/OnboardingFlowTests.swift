@@ -128,7 +128,7 @@ final class OnboardingFlowTests: BaseFlowTests {
         assertIfButtonDoesNotExist(buttonAccessibility: .getStarted)
     }
     
-    func testSkippingOnboardingNavigatesToDashboardFavorites() {
+    func testSkippingOnboardingNavigatesToDashboardLessons() {
      
         launchAppToOnboardingTutorial()
         
@@ -140,7 +140,7 @@ final class OnboardingFlowTests: BaseFlowTests {
                 
         assertIfButtonDoesNotExistElseTap(buttonAccessibility: .skip)
         
-        assertIfScreenDoesNotExist(screenAccessibility: .dashboardFavorites)
+        assertIfScreenDoesNotExist(screenAccessibility: .dashboardLessons)
     }
     
     func testContinueButtonNavigatesToAppLanguagesUntilAppLanguageIsConfirmed() {

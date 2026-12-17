@@ -13,7 +13,7 @@ struct DeepLinkUrl {
     private static let host: String = "godtools://org.cru.godtools"
     
     static func getDashboardFavorites() -> String {
-        return "\(host)/dashboard/favorites"
+        return "\(host)/dashboard/home"
     }
     
     static func getDashboardLessons() -> String {

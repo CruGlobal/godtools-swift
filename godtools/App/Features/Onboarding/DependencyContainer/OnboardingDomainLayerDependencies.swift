@@ -21,7 +21,6 @@ final class OnboardingDomainLayerDependencies: Sendable {
     
     func getOnboardingTutorialIsAvailable() -> GetOnboardingTutorialIsAvailable {
         return GetOnboardingTutorialIsAvailable(
-            launchCountRepository: core.dataLayer.getLaunchCountRepository(),
             onboardingTutorialViewedRepository: dataLayer.getOnboardingTutorialViewedRepository()
         )
     }

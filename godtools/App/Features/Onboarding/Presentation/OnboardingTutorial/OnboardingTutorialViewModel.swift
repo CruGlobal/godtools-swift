@@ -16,7 +16,6 @@ final class OnboardingTutorialViewModel: ObservableObject {
     private static let continueButtonContinueAccessibility: AccessibilityStrings.Button = .continueForward
         
     private let stepEmitter: FlowStepEmitter
-    private let viewedOnboardingTutorialUseCase: ViewedOnboardingTutorialUseCase
     private let getCurrentAppLanguageUseCase: GetCurrentAppLanguageUseCase
     private let getOnboardingTutorialStringsUseCase: GetOnboardingTutorialStringsUseCase
     private let trackTutorialVideoAnalytics: TutorialVideoAnalytics
@@ -43,7 +42,6 @@ final class OnboardingTutorialViewModel: ObservableObject {
     
     init(
         stepEmitter: FlowStepEmitter,
-        viewedOnboardingTutorialUseCase: ViewedOnboardingTutorialUseCase,
         getCurrentAppLanguageUseCase: GetCurrentAppLanguageUseCase,
         getOnboardingTutorialStringsUseCase: GetOnboardingTutorialStringsUseCase,
         trackTutorialVideoAnalytics: TutorialVideoAnalytics,
@@ -53,7 +51,6 @@ final class OnboardingTutorialViewModel: ObservableObject {
     ) {
         
         self.stepEmitter = stepEmitter
-        self.viewedOnboardingTutorialUseCase = viewedOnboardingTutorialUseCase
         self.getCurrentAppLanguageUseCase = getCurrentAppLanguageUseCase
         self.getOnboardingTutorialStringsUseCase = getOnboardingTutorialStringsUseCase
         self.trackTutorialVideoAnalytics = trackTutorialVideoAnalytics
@@ -61,12 +58,6 @@ final class OnboardingTutorialViewModel: ObservableObject {
         self.trackActionAnalyticsUseCase = trackActionAnalyticsUseCase
         self.onboardingSettings = onboardingSettings
         
-        Task.detached {
-            
-            await viewedOnboardingTutorialUseCase
-                .execute()
-        }
-                
         getCurrentAppLanguageUseCase
             .execute()
             .receive(on: DispatchQueue.main)

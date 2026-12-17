@@ -32,6 +32,8 @@ final class TractViewModel: LegacyMobileContentRendererViewModel {
     private var subscriberNavigationEventsTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = Set()
     private var remoteShareIsActive: Bool = false
+    private var isChangingRemoteShareLanguage: Bool = false
+    private var pendingRemoteShareNavigationEvent: TractRemoteShareNavigationEvent?
         
     let navBarAppearance: AppNavigationBarAppearance
     let languageFont: UIFont?
@@ -543,6 +545,11 @@ extension TractViewModel {
     
     private func handleDidReceiveRemoteShareNavigationEvent(remoteShareNavigationEvent: TractRemoteShareNavigationEvent, animated: Bool) {
         
+        guard !isChangingRemoteShareLanguage else {
+            pendingRemoteShareNavigationEvent = remoteShareNavigationEvent
+            return
+        }
+        
         let attributes = remoteShareNavigationEvent.message?.data?.attributes
                 
         let remoteShareSelectedLocale: String? = attributes?.locale
@@ -583,10 +590,15 @@ extension TractViewModel {
             
             let parallelLanguageId: String? = getRemoteShareParallelLanguageId(remoteShareNavigationEvent: remoteShareNavigationEvent)
             
+            isChangingRemoteShareLanguage = true
+            
             super.setRendererPrimaryLanguage(
                 primaryLanguageId: primaryLanguageId,
                 parallelLanguageId: parallelLanguageId,
-                selectedLanguageId: languagesRepository.getLanguageByCode(code: remoteShareSelectedLocale)?.id
+                selectedLanguageId: languagesRepository.getLanguageByCode(code: remoteShareSelectedLocale)?.id,
+                didFinish: { [weak self] (state: DownloadToolFlow.CompletedState) in
+                    self?.didFinishChangingRemoteShareLanguage(state: state)
+                }
             )
         }
         else {
@@ -599,6 +611,20 @@ extension TractViewModel {
                 )
             )
         }
+    }
+    
+    private func didFinishChangingRemoteShareLanguage(state: DownloadToolFlow.CompletedState) {
+        
+        let pendingNavigationEvent: TractRemoteShareNavigationEvent? = pendingRemoteShareNavigationEvent
+        
+        isChangingRemoteShareLanguage = false
+        pendingRemoteShareNavigationEvent = nil
+        
+        guard case .downloadSuccess = state, let pendingNavigationEvent = pendingNavigationEvent else {
+            return
+        }
+        
+        handleDidReceiveRemoteShareNavigationEvent(remoteShareNavigationEvent: pendingNavigationEvent, animated: true)
     }
     
     private func getRemoteSharePrimaryLanguageId(remoteShareNavigationEvent: TractRemoteShareNavigationEvent) -> String? {

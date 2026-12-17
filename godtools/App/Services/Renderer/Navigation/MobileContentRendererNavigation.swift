@@ -124,13 +124,15 @@ protocol MobileContentRendererNavigationDelegate: AnyObject {
     func downloadToolLanguages(
         toolId: String,
         languageIds: [String],
-        completion: @escaping ((_ state: DownloadToolFlow.CompletedState) -> Void)
+        completion: @escaping ((_ state: DownloadToolFlow.CompletedState) -> Void),
+        didFinish: ((_ state: DownloadToolFlow.CompletedState) -> Void)? = nil
     ) {
              
         guard let toolFlow = self.toolFlow else {
             
             let error: Error = NSError.errorWithDescription(description: "Failed to download tool languages.  Parent flow is null.")
             completion(.downloadFailed(error: error))
+            didFinish?(.downloadFailed(error: error))
             
             return
         }
@@ -146,7 +148,7 @@ protocol MobileContentRendererNavigationDelegate: AnyObject {
         
         Task {
             
-            let toolTranslations = try await downloadToolUseCase
+            let toolTranslations = try? await downloadToolUseCase
                 .execute(
                     filter: .downloadManifestAndRelatedFilesForRenderer,
                     determineToolTranslationsToDownload: determineToolTranslationsToDownload,
@@ -156,6 +158,7 @@ protocol MobileContentRendererNavigationDelegate: AnyObject {
             if let toolTranslations = toolTranslations {
                 
                 completion(.downloadSuccess(toolTranslations: toolTranslations))
+                didFinish?(.downloadSuccess(toolTranslations: toolTranslations))
             }
             else {
                 
@@ -170,7 +173,9 @@ protocol MobileContentRendererNavigationDelegate: AnyObject {
                             
                             completion(state)
                             
-                            presentOnFlow.dismissFlow()
+                            presentOnFlow.dismissFlow(completion: {
+                                didFinish?(state)
+                            })
                         }
                     )
                 )
